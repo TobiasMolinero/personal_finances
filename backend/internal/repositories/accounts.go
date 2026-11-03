@@ -10,13 +10,13 @@ type AccountRepository struct {
 }
 
 type Account struct {
-	ID int64
-	Name string
-	InitialBalance float64
-	Currency string
-	IsActive bool
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	ID 		       int64     `json:"id"`
+	Name 		   string    `json:"name"`
+	InitialBalance float64   `json:"initial_balance"`
+	Currency       string    `json:"currency"`
+	IsActive       bool      `json:"is_active"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
 }
 
 func NewAccountRepository(db *sql.DB) *AccountRepository {
