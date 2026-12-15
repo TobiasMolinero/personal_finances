@@ -1,8 +1,7 @@
 package handlers
 
 import (
-	"encoding/json"
-	"net/http"
+	"github.com/gin-gonic/gin"
 
 	"github.com/TobiasMolinero/personal_finances/internal/repositories"
 	"github.com/TobiasMolinero/personal_finances/internal/services"
@@ -18,11 +17,13 @@ func NewAccountHandler(service *services.AccountService) *AccountHandler {
 	}
 }
 
-func (h *AccountHandler) Create(w http.ResponseWriter, r *http.Request) {
+func (h *AccountHandler) Create(c *gin.Context) {
 	var account repositories.Account
 
-	if err := json.NewDecoder(r.Body).Decode(&account); err != nil {
-		http.Error(w, "Invalid request payload", http.StatusBadRequest)
+	if err := c.ShouldBindJSON(&account); err != nil {
+		c.JSON(400, gin.H{
+			"error": "Invalid request body",
+		})
 		return
 	}
 
@@ -30,16 +31,13 @@ func (h *AccountHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	id, err := h.service.Create(account)
 	if err != nil {
-		http.Error(w, "Could not create account", http.StatusInternalServerError)
+		c.JSON(500, gin.H{
+			"error": "Could not create account",
+		})
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-
-	if err := json.NewEncoder(w).Encode(map[string]int64{
+	c.JSON(201, gin.H{
 		"id": id,
-	}); err != nil {
-		return
-	}
+	})
 }

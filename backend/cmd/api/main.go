@@ -2,14 +2,15 @@ package main
 
 import (
 	"log"
-	"net/http"
+
+	"github.com/joho/godotenv"
 
 	"github.com/TobiasMolinero/personal_finances/internal/config"
 	"github.com/TobiasMolinero/personal_finances/internal/database"
 	"github.com/TobiasMolinero/personal_finances/internal/handlers"
 	"github.com/TobiasMolinero/personal_finances/internal/repositories"
+	"github.com/TobiasMolinero/personal_finances/internal/routers"
 	"github.com/TobiasMolinero/personal_finances/internal/services"
-	"github.com/joho/godotenv"
 )
 
 func main() {
@@ -31,11 +32,11 @@ func main() {
 	accountService := services.NewAccountService(accountRepository)
 	accountHandler := handlers.NewAccountHandler(accountService)
 
-	http.HandleFunc("POST /accounts", accountHandler.Create)
+	router := routers.New(accountHandler)
 
 	log.Println("Server running on http://localhost:8080")
 
-	if err := http.ListenAndServe(":8080", nil); err != nil {
+	if err := router.Run(":8080"); err != nil {
 		log.Fatal(err)
 	}
 }
